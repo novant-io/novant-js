@@ -11,6 +11,8 @@ import type {
   ExplorerOpResponse,
   ExplorerPointList,
   ExplorerSourceList,
+  FindingList,
+  ImportFindingsResponse,
   OrgProjectList,
   PointList,
   Project,
@@ -128,6 +130,30 @@ export interface ScenesOptions extends ProjOptions {
 export interface SchedulesOptions extends ProjOptions {
   /** Fetch a single schedule. */
   schedule_id?: string;
+}
+
+export interface FindingsOptions extends ProjOptions {
+  /**
+   * Month to list as YYYY-MM in the project timezone. If month and the
+   * range are all omitted, lists the current month.
+   */
+  month?: string;
+  /** First month of a range as YYYY-MM; requires end_month. */
+  start_month?: string;
+  /** Last month of a range as YYYY-MM, inclusive; requires start_month. */
+  end_month?: string;
+  /** Only findings from this inspector, i.e. "skyspark". */
+  inspector?: string;
+  /** Only findings for this inspector rule. */
+  inspector_rule?: string;
+  /** Only findings that list any of these zones. */
+  zone_ids?: string[];
+  /** Only findings that list any of these spaces. */
+  space_ids?: string[];
+  /** Only findings that list any of these assets. */
+  asset_ids?: string[];
+  /** Only findings that list any of these sources. */
+  source_ids?: string[];
 }
 
 export interface WriteOptions extends ProjOptions {
@@ -324,6 +350,22 @@ export class NovantClient {
   }
 
   //////////////////////////////////////////////////////////////////////
+  // Findings
+  //////////////////////////////////////////////////////////////////////
+
+  /**
+   * List findings for this project, newest month first, then by title.
+   * Pass `month`, or `start_month` and `end_month` for an inclusive range
+   * of at most 12 months; with neither, lists the current month. Months
+   * older than the project's `max_finding_years` return no findings.
+   * Filters combine with each other and with the months; the id filters
+   * match findings that list any of the given ids.
+   */
+  findings(opts: FindingsOptions = {}): Promise<FindingList> {
+    return this.#get("/findings", this.#params(opts));
+  }
+
+  //////////////////////////////////////////////////////////////////////
   // Write
   //////////////////////////////////////////////////////////////////////
 
@@ -461,6 +503,18 @@ export class NovantClient {
    */
   importTrends(csv: CsvData, opts: ImportTrendsOptions = {}): Promise<StatusResponse> {
     return this.#postCsv("/import/trends", csv, this.#params(opts));
+  }
+
+  /**
+   * Import findings from CSV, one row per inspector rule per month.
+   * Findings have no id column: a row with the same `inspector`,
+   * `inspector_rule`, and `month` as an existing finding updates it,
+   * changing only the columns present; any other row adds a finding. If
+   * any row is invalid the whole import is rejected and nothing changes.
+   * Requires an Edit API key; findings are data, not building writes.
+   */
+  importFindings(csv: CsvData, opts: ProjOptions = {}): Promise<ImportFindingsResponse> {
+    return this.#postCsv("/import/findings", csv, this.#params(opts));
   }
 
   //////////////////////////////////////////////////////////////////////

@@ -157,6 +157,24 @@ for (const s of schedules) {
 }
 ```
 
+## Findings
+
+Findings are issues reported by inspectors, one per rule per month. List
+them by month or month range (at most 12 months per request), or report
+them with a CSV import (requires an Edit API key):
+
+```js
+const { currency, findings } = await client.findings({ month: "2026-11" });
+for (const f of findings) {
+  console.log(f.inspector, f.title, f.avoidable_cost, currency);  // cost in cents for USD
+}
+
+await client.importFindings(
+  'inspector,inspector_rule,month,title,asset_ids\n' +
+  'skyspark,heat_cool,2026-11,Reheat open while cooling,"a.12,a.13"\n',
+);
+```
+
 ## Errors
 
 API errors throw a `NovantError` with the HTTP `status` and the API's

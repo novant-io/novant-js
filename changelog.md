@@ -1,6 +1,11 @@
 # Changelog
 
 ## Version 0.3 (working)
+* Add `findings` to list findings by month or month range, with
+  `inspector`, `inspector_rule`, and zone/space/asset/source id filters
+* Add `importFindings` to add or update findings from CSV (requires an
+  Edit API key)
+* Add `max_finding_years` to `Project`
 
 ## Version 0.2 (27-Nov-2026)
 * Add `typedefZones`, `typedefSpaces`, `typedefAssets`, and `typedefPoints`

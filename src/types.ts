@@ -66,6 +66,8 @@ export interface Project {
   usage: number;
   capacity: number;
   max_trend_years: number;
+  /** Years of findings this project shows, determined by the plan. */
+  max_finding_years: number;
   access: Access;
 }
 
@@ -366,6 +368,60 @@ export interface Schedule {
 export interface ScheduleList {
   proj_id: number;
   schedules: Schedule[];
+}
+
+/////////////////////////////////////////////////////////////////////////
+// Findings
+/////////////////////////////////////////////////////////////////////////
+
+/**
+ * A finding reported by an inspector: one rule for one month. Imports
+ * match findings by (inspector, inspector_rule, month), so there is at
+ * most one finding per rule per month. Optional fields that were not
+ * reported are null.
+ */
+export interface Finding {
+  id: string;
+  /** Inspector that reported the finding, i.e. "skyspark". */
+  inspector: string;
+  /** Inspector rule, i.e. "heat_cool". */
+  inspector_rule: string;
+  /** Month as YYYY-MM in the project timezone. */
+  month: string;
+  title: string;
+  /** Details, in basic Markdown. */
+  details: string | null;
+  /** Recommendation, in basic Markdown. */
+  recommendation: string | null;
+  zone_ids: string[];
+  space_ids: string[];
+  asset_ids: string[];
+  source_ids: string[];
+  /** Minutes active during the month, summed across its entities. */
+  minutes: number | null;
+  /** Avoidable cost in minor units of the list's `currency`, i.e. cents for USD. */
+  avoidable_cost: number | null;
+  /** ISO 8601 UTC timestamp when created. */
+  created_at: string;
+  /** ISO 8601 UTC timestamp when last updated. */
+  updated_at: string;
+}
+
+/** Response from `/v1/findings`, newest month first, then by title. */
+export interface FindingList {
+  proj_id: number;
+  /** Currency of `avoidable_cost`, i.e. "USD". */
+  currency: string;
+  findings: Finding[];
+}
+
+/** Response from `/v1/import/findings`. */
+export interface ImportFindingsResponse extends StatusResponse {
+  created: number;
+  updated: number;
+  unchanged: number;
+  /** Rows for a month outside the months kept, or after the current month. */
+  skipped: number;
 }
 
 /////////////////////////////////////////////////////////////////////////

@@ -25,6 +25,7 @@ const CALLS: [string, (c: C, o?: O) => Promise<unknown>][] = [
   ["trends",          (c, o) => c.trends({ point_ids: ["s.1.1"], date: "2026-03-09", ...o })],
   ["scenes",          (c, o) => c.scenes(o)],
   ["schedules",       (c, o) => c.schedules(o)],
+  ["findings",        (c, o) => c.findings(o)],
   ["write",           (c, o) => c.write("s.1.1", 1, o)],
   ["writeBatch",      (c, o) => c.writeBatch([{ point_id: "s.1.1", value: 1 }], o)],
   ["explorerScan",    (c, o) => c.explorerScan("bacnet-scan", { ...o })],
@@ -40,6 +41,7 @@ const CALLS: [string, (c: C, o?: O) => Promise<unknown>][] = [
   ["importScene",     (c, o) => c.importScene("x", o)],
   ["importSchedules", (c, o) => c.importSchedules("x", o)],
   ["importTrends",    (c, o) => c.importTrends("x", o)],
+  ["importFindings",  (c, o) => c.importFindings("x", o)],
 ];
 
 /** proj_id sent on a request, from the query string or form body. */

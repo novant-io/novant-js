@@ -25,6 +25,7 @@ describe.skipIf(!testKey)("endpoints (live)", () => {
     expect(typeof p.area).toBe("number");
     expect(typeof p.tz).toBe("string");
     expect(typeof p.max_trend_years).toBe("number");
+    expect(typeof p.max_finding_years).toBe("number");
     expect(["read", "edit", "control"]).toContain(p.access);
   });
 
@@ -153,6 +154,23 @@ describe.skipIf(!testKey)("endpoints (live)", () => {
   it("scenes and schedules", async () => {
     expect((await client.scenes()).proj_id).toBe(projId);
     expect((await client.schedules()).proj_id).toBe(projId);
+  });
+
+  it("findings", async () => {
+    const res = await client.findings();
+    expect(res.proj_id).toBe(projId);
+    expect(typeof res.currency).toBe("string");
+    for (const f of res.findings) {
+      expect(typeof f.id).toBe("string");
+      expect(typeof f.inspector).toBe("string");
+      expect(typeof f.inspector_rule).toBe("string");
+      expect(f.month).toMatch(/^\d{4}-\d{2}$/);
+      expect(typeof f.title).toBe("string");
+      expect(Array.isArray(f.zone_ids)).toBe(true);
+      expect(Array.isArray(f.space_ids)).toBe(true);
+      expect(Array.isArray(f.asset_ids)).toBe(true);
+      expect(Array.isArray(f.source_ids)).toBe(true);
+    }
   });
 
   it("explorer ops / sources / points", async () => {

@@ -17,6 +17,7 @@ export type {
   TrendsOptions,
   ScenesOptions,
   SchedulesOptions,
+  FindingsOptions,
   WriteOptions,
   ExplorerScanOptions,
   ExplorerLearnOptions,
