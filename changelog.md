@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 0.4 (working)
+* Add `currency` to `Project`
+* Add `weekends` (Sat-Sun) and `everyday` day keywords to `parseSchedule`
+  and `scheduleActive`
+* Fix `parseSchedule` to accept `24:00` as an end time (end of day), i.e.
+  `everyday 0:00-24:00`, and to reject ranges whose end is not after start
+
 ## Version 0.3 (working)
 * Add `findings` to list findings by month or month range, with
   `inspector`, `inspector_rule`, and zone/space/asset/source id filters

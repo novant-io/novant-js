@@ -38,18 +38,68 @@ describe("parseSchedule", () => {
   });
 
   it.each([
+    ["weekends 9:00-12:00", 6, 0],
+    ["everyday 6:00-22:00", 1, 0],
+    ["WEEKENDS 9:00-12:00", 6, 0],
+    ["Everyday 6:00-22:00", 1, 0],
+  ])("decodes keyword '%s'", (str, start_day, end_day) => {
+    const [r] = parseSchedule(str);
+    expect(r.start_day).toBe(start_day);
+    expect(r.end_day).toBe(end_day);
+  });
+
+  it("decodes 24:00 end as end of day", () => {
+    expect(parseSchedule("everyday 0:00-24:00")).toEqual([
+      { start_day: 1, end_day: 0, start: 0, end: 1440 },
+    ]);
+  });
+
+  it.each([
     "",                     // empty
     "weekdays",             // missing time range
     "funday 8:00-9:00",     // bad weekday
     "weekdays 8-9",         // bad time format
     "weekdays 25:00-9:00",  // hour out of range
     "weekdays 8:60-9:00",   // minute out of range
+    "weekends",             // keyword missing time range
+    "everyday 8:00",        // keyword bad time range
+    "weekdays 9:00-8:00",   // end before start
+    "weekdays 9:00-9:00",   // end equals start
+    "weekdays 22:00-0:00",  // midnight end must be 24:00
+    "weekdays 24:00-24:00", // 24:00 only valid as end
+    "weekdays 8:00-24:01",  // past end of day
   ])("rejects invalid '%s'", (bad) => {
     expect(() => parseSchedule(bad)).toThrow();
   });
 });
 
 describe("scheduleActive", () => {
+  it("weekends keyword covers Sat and Sun only", () => {
+    const s = "weekends 9:00-12:00";
+    expect(scheduleActive(s, { now: SAT(10, 0) })).toBe(true);
+    expect(scheduleActive(s, { now: SUN(10, 0) })).toBe(true);
+    expect(scheduleActive(s, { now: WED(10, 0) })).toBe(false);
+    expect(scheduleActive(s, { now: SAT(12, 0) })).toBe(false);
+  });
+
+  it("everyday 0:00-24:00 is always active", () => {
+    const s = "everyday 0:00-24:00";
+    for (let d = 0; d < 7; d++) {
+      for (const [h, m] of [[0, 0], [12, 0], [23, 59]]) {
+        expect(scheduleActive(s, { now: new Date(2026, 5, 21 + d, h, m) })).toBe(true);
+      }
+    }
+    expect(scheduleActive(s, { now: new Date(2026, 5, 27, 23, 59, 59) })).toBe(true);
+  });
+
+  it("everyday with tz evaluates in project local time", () => {
+    const s = "everyday 6:00-22:00";
+    // 2026-06-24 03:00 UTC is 23:00 Tue in New_York
+    expect(scheduleActive(s, { now: new Date(Date.UTC(2026, 5, 24, 3, 0)), tz: "New_York" })).toBe(false);
+    // 2026-06-24 14:00 UTC is 10:00 Wed in New_York
+    expect(scheduleActive(s, { now: new Date(Date.UTC(2026, 5, 24, 14, 0)), tz: "New_York" })).toBe(true);
+  });
+
   it("active within weekday window", () => {
     expect(active(WED(10, 0))).toBe(true);
   });

@@ -68,6 +68,11 @@ export interface Project {
   max_trend_years: number;
   /** Years of findings this project shows, determined by the plan. */
   max_finding_years: number;
+  /**
+   * ISO 4217 code for the project's money values, i.e. "USD". Amounts are
+   * in minor units of this currency: cents for USD.
+   */
+  currency: string;
   access: Access;
 }
 

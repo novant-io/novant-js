@@ -53,9 +53,19 @@ const WEEKDAYS: Record<string, number> = {
   sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6,
 };
 
+/** Day keywords and the [start_day, end_day] range each stands for. */
+const NAMED_DAYS: Record<string, [number, number]> = {
+  weekdays: [WEEKDAYS.mon, WEEKDAYS.fri],
+  weekends: [WEEKDAYS.sat, WEEKDAYS.sun],
+  everyday: [WEEKDAYS.mon, WEEKDAYS.sun],
+};
+
 /**
  * Parse a schedule string, i.e. "weekdays 8:00-17:00, sat 9:00-12:00",
- * into a list of rules. Throws if the string is invalid.
+ * into a list of rules. Days are a single day ("sat"), a range ("mon-fri",
+ * may wrap), or a keyword: "weekdays", "weekends", or "everyday". Times
+ * are 24hr; the end must be after the start, and "24:00" as an end means
+ * the end of the day. Throws if the string is invalid.
  */
 export function parseSchedule(s: string): ScheduleRule[] {
   return s.split(",").map((seg) => parseRule(seg.trim()));
@@ -68,12 +78,12 @@ function parseRule(seg: string): ScheduleRule {
 
   const startEnd = range.split("-");
   if (startEnd.length !== 2) throw new Error(`Invalid time range: '${range}'`);
-  const start = parseTime(startEnd[0]);
-  const end = parseTime(startEnd[1]);
+  const start = parseTime(startEnd[0], false);
+  const end = parseTime(startEnd[1], true);
+  if (end <= start) throw new Error(`Invalid time range: '${range}'`);
 
-  if (days.toLowerCase() === "weekdays") {
-    return { start_day: WEEKDAYS.mon, end_day: WEEKDAYS.fri, start, end };
-  }
+  const named = NAMED_DAYS[days.toLowerCase()];
+  if (named) return { start_day: named[0], end_day: named[1], start, end };
   const dash = days.indexOf("-");
   if (dash >= 0) {
     return {
@@ -87,12 +97,16 @@ function parseRule(seg: string): ScheduleRule {
   return { start_day: d, end_day: d, start, end };
 }
 
-/** Parse a strict 24hr 'h:mm' or 'hh:mm' time to minutes since midnight. */
-function parseTime(s: string): number {
+/**
+ * Parse a strict 24hr 'h:mm' or 'hh:mm' time to minutes since midnight.
+ * '24:00' is allowed only as an end time, meaning the end of the day.
+ */
+function parseTime(s: string, isEnd: boolean): number {
   const m = /^(\d{1,2}):(\d{2})$/.exec(s);
   if (!m) throw new Error(`Invalid time: ${s}`);
   const h = Number(m[1]);
   const min = Number(m[2]);
+  if (isEnd && h === 24 && min === 0) return 1440;
   if (h > 23 || min > 59) throw new Error(`Invalid time: ${s}`);
   return h * 60 + min;
 }
