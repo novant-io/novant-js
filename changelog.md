@@ -1,6 +1,8 @@
 # Changelog
 
-## Version 0.4 (working)
+## Version 0.5 (working)
+
+## Version 0.4 (18-Dec-2026)
 * Add `currency` to `Project`
 * Add `weekends` (Sat-Sun) and `everyday` day keywords to `parseSchedule`
   and `scheduleActive`
