@@ -1,6 +1,8 @@
 # Changelog
 
-## Version 0.5 (working)
+## Version 0.6 (working)
+
+## Version 0.5 (20-Dec-2026)
 * Add `userAgent` client option to identify your app; it is sent in front
   of the SDK's own `novant-js/<version>` in the User-Agent header
 

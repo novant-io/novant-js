@@ -5,6 +5,19 @@
 # Uses your `npm login` session; npm prompts for 2FA in the browser.
 # Version is read from package.json (the single source of truth).
 #
+# Release steps (working tree must be clean and pushed to origin/main):
+#
+#   npm login                                 # once per session
+#   ./publish.sh                              # test, build, publish, tag vX.Y.0, push tag
+#
+# Then roll to the next cycle:
+#
+#   npm version X.Y.0 --no-git-tag-version    # i.e. 0.6.0 after publishing 0.5.0
+#
+#   In changelog.md, date the released heading, i.e.
+#   "## Version 0.5 (20-Dec-2026)", and add "## Version 0.6 (working)"
+#   above it. Commit as "Roll to X.Y cycle" and push.
+#
 
 set -euo pipefail
 
