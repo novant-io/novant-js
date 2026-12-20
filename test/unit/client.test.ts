@@ -30,6 +30,16 @@ describe("client", () => {
     expect(h["User-Agent"]).toBe(`novant-js/${VERSION}`);
   });
 
+  it("prefixes user agent with app product", async () => {
+    const { client, last } = stubClient({}, 200, { userAgent: " acme-app/1.2 " });
+    await client.project();
+    expect(last().headers["User-Agent"]).toBe(`acme-app/1.2 novant-js/${VERSION}`);
+
+    const b = stubClient({}, 200, { userAgent: "" });
+    await b.client.project();
+    expect(b.last().headers["User-Agent"]).toBe(`novant-js/${VERSION}`);
+  });
+
   it("uses default and custom base urls", async () => {
     const a = stubClient();
     await a.client.project();

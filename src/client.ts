@@ -56,6 +56,13 @@ export interface NovantClientOptions {
 
   /** Custom fetch implementation (defaults to global fetch). */
   fetch?: typeof fetch;
+
+  /**
+   * Identifies your app in the User-Agent header, i.e. "acme-app/1.2".
+   * It is sent in front of the SDK's own product token, so the header
+   * becomes "acme-app/1.2 novant-js/0.5.0".
+   */
+  userAgent?: string;
 }
 
 /** Common option for all project requests. */
@@ -200,6 +207,7 @@ export class NovantClient {
 
   #apiKey: string;
   #fetch: typeof fetch;
+  #userAgent: string;
 
   /**
    * Create a new client.
@@ -217,6 +225,8 @@ export class NovantClient {
     this.baseUrl = (opts.baseUrl ?? "https://api.novant.io/v1").replace(/\/+$/, "");
     this.#fetch = opts.fetch ?? globalThis.fetch;
     if (!this.#fetch) throw new Error("fetch not available; requires Node 18+ or pass opts.fetch");
+    const app = opts.userAgent?.trim();
+    this.#userAgent = app ? `${app} novant-js/${VERSION}` : `novant-js/${VERSION}`;
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -565,7 +575,7 @@ export class NovantClient {
         "Authorization": "Basic " + btoa(this.#apiKey + ":"),
         "Accept": "application/json",
         "Accept-Encoding": "gzip",
-        "User-Agent": `novant-js/${VERSION}`,
+        "User-Agent": this.#userAgent,
         ...init.headers,
       },
       body: init.body as BodyInit | undefined,

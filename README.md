@@ -199,6 +199,7 @@ new NovantClient({
   apiKey: "ak_xxx",     // required
   projId: 4821,         // default proj_id for org keys
   timeout: 30000,       // request timeout in ms (default 30000)
+  userAgent: "acme-app/1.2",  // sent as "acme-app/1.2 novant-js/<version>"
 });
 ```
 

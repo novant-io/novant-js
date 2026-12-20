@@ -1,6 +1,8 @@
 # Changelog
 
 ## Version 0.5 (working)
+* Add `userAgent` client option to identify your app; it is sent in front
+  of the SDK's own `novant-js/<version>` in the User-Agent header
 
 ## Version 0.4 (18-Dec-2026)
 * Add `currency` to `Project`
