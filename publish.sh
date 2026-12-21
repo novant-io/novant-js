@@ -58,3 +58,22 @@ git tag "v$version"
 git push --tags
 
 echo "published @novant/sdk $version"
+
+# print (do not run) the steps to roll to the next cycle
+IFS=. read -r major minor _ <<< "$version"
+cur="$major.$minor"
+next="$major.$((minor + 1))"
+cat <<EOF
+
+Next, roll to the $next cycle:
+
+  npm version $next.0 --no-git-tag-version
+
+  In changelog.md, date the released heading and add the next one:
+
+    ## Version $next (working)
+
+    ## Version $cur ($(date +%-d-%b-%Y))
+
+  git commit -am "Roll to $next cycle" && git push
+EOF
