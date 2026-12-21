@@ -1,6 +1,8 @@
 # Changelog
 
-## Version 0.6 (working)
+## Version 0.7 (working)
+
+## Version 0.6 (21-Dec-2026)
 * Add `enum_states` to `SourceMapPoint`, resolved from the map type so the
   values match every bound source
 
