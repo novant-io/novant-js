@@ -82,7 +82,12 @@ describe.skipIf(!testKey)("endpoints (live)", () => {
     for (const m of res.source_maps) {
       expect(typeof m.id).toBe("string");
       expect(typeof m.num_bound).toBe("number");
-      for (const p of m.points) expect(typeof p.id).toBe("number");
+      for (const p of m.points) {
+        expect(typeof p.id).toBe("number");
+        if (p.enum !== undefined) {
+          expect(p.enum_states?.map((s) => s.name)).toEqual(p.enum.split(","));
+        }
+      }
     }
   });
 

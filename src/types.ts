@@ -180,7 +180,13 @@ export interface SourceMapPoint {
   addr: string;
   kind: PointKind;
   unit?: string;
+  /** Comma-separated enum state names, i.e. "Occupied,Unoccupied,Standby". */
   enum?: string;
+  /**
+   * Enum states as name/value pairs, for points with `enum`. Resolved from
+   * the map `type`, so the values match every bound source.
+   */
+  enum_states?: EnumState[];
   desc?: string;
   writable: boolean;
   /** Point props that are set on this point; see `PointProps`. */
@@ -245,7 +251,13 @@ export interface Point {
   addr: string;
   kind: PointKind;
   unit?: string;
+  /** Comma-separated enum state names, i.e. "Occupied,Unoccupied,Standby". */
   enum?: string;
+  /**
+   * Enum states as name/value pairs, for points with `enum`. BACnet
+   * multi-state points start at 1; bool points and every other protocol
+   * start at 0.
+   */
   enum_states?: EnumState[];
   desc?: string;
   writable: boolean;

@@ -340,6 +340,24 @@ describe("point props", () => {
     expect("schedule" in p).toBe(false);
   });
 
+  it("sourceMaps keeps enum and enum_states as core fields", async () => {
+    const states = [{ name: "Occupied", val: 1 }, { name: "Unoccupied", val: 2 }];
+    const { client } = stubClient({
+      proj_id: 1,
+      source_maps: [{
+        id: "sm.1", name: "m", type: "bacnet", num_bound: 1,
+        points: [{
+          id: 3, name: "Occ", type: "generic", addr: "msv.4", kind: "enum",
+          enum: "Occupied,Unoccupied", enum_states: states, writable: true,
+        }],
+      }],
+    });
+    const p = (await client.sourceMaps()).source_maps[0].points[0];
+    expect(p.enum).toBe("Occupied,Unoccupied");
+    expect(p.enum_states).toEqual(states);
+    expect(p.props).toEqual({});
+  });
+
   it("keeps a props object returned by the api", async () => {
     const { client } = stubClient({ proj_id: 1, points: [{ ...point(), props: { stage: "2" } }] });
     const res = await client.points({ source_id: "s.1" });
