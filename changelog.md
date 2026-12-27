@@ -1,6 +1,8 @@
 # Changelog
 
-## Version 0.7 (working)
+## Version 0.8 (working)
+
+## Version 0.7 (27-Dec-2026)
 * Add `locale_temp_unit` to `Project`
 
 ## Version 0.6 (21-Dec-2026)
