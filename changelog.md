@@ -1,6 +1,7 @@
 # Changelog
 
 ## Version 0.7 (working)
+* Add `locale_temp_unit` to `Project`
 
 ## Version 0.6 (21-Dec-2026)
 * Add `enum_states` to `SourceMapPoint`, resolved from the map type so the

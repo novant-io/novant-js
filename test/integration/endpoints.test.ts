@@ -27,6 +27,7 @@ describe.skipIf(!testKey)("endpoints (live)", () => {
     expect(typeof p.max_trend_years).toBe("number");
     expect(typeof p.max_finding_years).toBe("number");
     expect(p.currency).toMatch(/^[A-Z]{3}$/);
+    expect(["F", "C"]).toContain(p.locale_temp_unit);
     expect(["read", "edit", "control"]).toContain(p.access);
   });
 

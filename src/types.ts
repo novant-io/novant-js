@@ -73,6 +73,11 @@ export interface Project {
    * in minor units of this currency: cents for USD.
    */
   currency: string;
+  /**
+   * Preferred unit for displaying temperatures, "F" or "C". Point values
+   * are not converted to this unit; see `unit` on each point.
+   */
+  locale_temp_unit: string;
   access: Access;
 }
 
