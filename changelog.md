@@ -1,6 +1,8 @@
 # Changelog
 
-## Version 0.8 (working)
+## Version 0.9 (working)
+
+## Version 0.8 (29-Dec-2026)
 * Add `systems` to list systems, each with the full record of its assets,
   plus `unassigned_assets` for assets in no system
 * Add `importSystems` to add or update systems from CSV (requires an Edit
