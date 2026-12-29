@@ -100,6 +100,7 @@ describe("read endpoints", () => {
   it.each([
     ["assets", "/v1/assets", { asset_ids: ["a.1", "a.2"] }, { asset_ids: "a.1,a.2" }],
     ["spaces", "/v1/spaces", { space_ids: ["sp.1"] }, { space_ids: "sp.1" }],
+    ["systems", "/v1/systems", { system_ids: ["sys.1", "sys.4"] }, { system_ids: "sys.1,sys.4" }],
     ["zones", "/v1/zones", { zone_ids: ["z.1", "z.2"] }, { zone_ids: "z.1,z.2" }],
     ["sourceMaps", "/v1/source-maps", { source_map_ids: ["sm.1"] }, { source_map_ids: "sm.1" }],
     ["scenes", "/v1/scenes", { scene_id: "sn.1" }, { scene_id: "sn.1" }],
@@ -243,6 +244,7 @@ describe("import", () => {
   it.each([
     ["importZones", "/v1/import/zones"],
     ["importSpaces", "/v1/import/spaces"],
+    ["importSystems", "/v1/import/systems"],
     ["importAssets", "/v1/import/assets"],
     ["importSources", "/v1/import/sources"],
     ["importSourceMap", "/v1/import/source-map"],
@@ -295,6 +297,7 @@ describe("typedef", () => {
   it.each([
     ["typedefZones", "/v1/typedef/zones"],
     ["typedefSpaces", "/v1/typedef/spaces"],
+    ["typedefSystems", "/v1/typedef/systems"],
     ["typedefAssets", "/v1/typedef/assets"],
     ["typedefPoints", "/v1/typedef/points"],
   ] as const)("%s", async (method, path) => {

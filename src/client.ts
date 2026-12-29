@@ -22,6 +22,7 @@ import type {
   SourceMapList,
   SpaceList,
   StatusResponse,
+  SystemList,
   TrendData,
   TypedefList,
   ValueList,
@@ -77,6 +78,11 @@ export interface AssetsOptions extends ProjOptions {
 
 export interface SpacesOptions extends ProjOptions {
   space_ids?: string[];
+}
+
+export interface SystemsOptions extends ProjOptions {
+  /** Only these systems; `unassigned_assets` is omitted when set. */
+  system_ids?: string[];
 }
 
 export interface ZonesOptions extends ProjOptions {
@@ -259,6 +265,11 @@ export class NovantClient {
     return this.#get("/typedef/spaces", {});
   }
 
+  /** List system types and props. */
+  typedefSystems(): Promise<TypedefList> {
+    return this.#get("/typedef/systems", {});
+  }
+
   /** List asset types and props. */
   typedefAssets(): Promise<TypedefList> {
     return this.#get("/typedef/assets", {});
@@ -279,7 +290,7 @@ export class NovantClient {
   }
 
   //////////////////////////////////////////////////////////////////////
-  // Assets / Spaces / Zones
+  // Assets / Spaces / Systems / Zones
   //////////////////////////////////////////////////////////////////////
 
   /** List assets for this project. */
@@ -290,6 +301,15 @@ export class NovantClient {
   /** List spaces for this project. */
   spaces(opts: SpacesOptions = {}): Promise<SpaceList> {
     return this.#get("/spaces", this.#params(opts));
+  }
+
+  /**
+   * List systems for this project, each with the full record of its
+   * assets, plus the assets in no system under `unassigned_assets`.
+   * One call loads the whole building, so `assets()` is not also needed.
+   */
+  systems(opts: SystemsOptions = {}): Promise<SystemList> {
+    return this.#get("/systems", this.#params(opts));
   }
 
   /** List zones for this project. */
@@ -473,6 +493,14 @@ export class NovantClient {
   /** Import spaces from CSV. Requires an Edit API key. */
   importSpaces(csv: CsvData, opts: ProjOptions = {}): Promise<StatusResponse> {
     return this.#postCsv("/import/spaces", csv, this.#params(opts));
+  }
+
+  /**
+   * Import systems from CSV. Requires an Edit API key. Import systems
+   * before the assets and spaces that refer to them.
+   */
+  importSystems(csv: CsvData, opts: ProjOptions = {}): Promise<StatusResponse> {
+    return this.#postCsv("/import/systems", csv, this.#params(opts));
   }
 
   /** Import assets from CSV. Requires an Edit API key. */

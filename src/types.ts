@@ -82,7 +82,7 @@ export interface Project {
 }
 
 /////////////////////////////////////////////////////////////////////////
-// Assets / Spaces / Zones
+// Assets / Spaces / Systems / Zones
 /////////////////////////////////////////////////////////////////////////
 
 /** A project asset. */
@@ -92,7 +92,12 @@ export interface Asset {
   type: string;
   parent_space_id?: string;
   parent_zone_ids?: string[];
+  /** Systems this asset belongs to, usually one. */
+  parent_system_ids?: string[];
+  /** Assets that feed this asset, one piece of equipment each. */
   fed_by_asset_ids?: string[];
+  /** Systems that feed this asset as a whole, i.e. hot water for reheat. */
+  fed_by_system_ids?: string[];
   props?: Record<string, unknown>;
   ontology?: Ontology;
   source_ids?: string[];
@@ -113,7 +118,10 @@ export interface Space {
   parent_space_id?: string;
   parent_zone_ids?: string[];
   contains_asset_ids?: string[];
+  /** Assets that feed this space, one piece of equipment each. */
   fed_by_asset_ids?: string[];
+  /** Systems that feed this space as a whole. */
+  fed_by_system_ids?: string[];
   props?: Record<string, unknown>;
   ontology?: Ontology;
 }
@@ -122,6 +130,45 @@ export interface Space {
 export interface SpaceList {
   proj_id: number;
   spaces: Space[];
+}
+
+/**
+ * A group of assets that work together, i.e. a hot water plant, or an AHU
+ * and its VAVs. A system is never a target for schedules or writes. What
+ * feeds a system, and what it feeds, are looked up from its assets and
+ * the spaces they serve.
+ */
+export interface System {
+  id: string;
+  name: string;
+  type: string;
+  /** Systems that feed this system's assets. */
+  fed_by_system_ids?: string[];
+  /** Systems fed by this system, or by one of its assets. */
+  feeds_system_ids?: string[];
+  /** Spaces fed by this system, or by one of its assets. */
+  feeds_space_ids?: string[];
+  props: Record<string, unknown>;
+  ontology: Ontology;
+  /**
+   * The full record of each asset in this system, as `/v1/assets` returns
+   * it. An asset in two systems is listed under both.
+   */
+  assets: Asset[];
+}
+
+/** Response from `/v1/systems`. */
+export interface SystemList {
+  proj_id: number;
+  /** Currency of money amounts in asset props, i.e. "USD". */
+  currency: string;
+  systems: System[];
+  /**
+   * Full records of the assets in no system. Omitted when the request
+   * filters by `system_ids`, since the response is no longer the whole
+   * building.
+   */
+  unassigned_assets?: Asset[];
 }
 
 /** An operational zone (HVAC, lighting, etc). */

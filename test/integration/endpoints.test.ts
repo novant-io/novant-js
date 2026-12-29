@@ -56,6 +56,28 @@ describe.skipIf(!testKey)("endpoints (live)", () => {
     }
   });
 
+  it("systems", async () => {
+    const res = await client.systems();
+    expect(res.proj_id).toBe(projId);
+    expect(typeof res.currency).toBe("string");
+    expect(Array.isArray(res.unassigned_assets)).toBe(true);
+    for (const s of res.systems) {
+      expect(s.id).toMatch(/^sys\.\d+$/);
+      expect(typeof s.name).toBe("string");
+      expect(typeof s.type).toBe("string");
+      expect(typeof s.props).toBe("object");
+      expect(Array.isArray(s.assets)).toBe(true);
+      for (const a of s.assets) expect(a.parent_system_ids).toContain(s.id);
+    }
+    for (const a of res.unassigned_assets!) expect(a.parent_system_ids).toBeUndefined();
+  });
+
+  it("systems filtered by id leaves out unassigned_assets", async () => {
+    const res = await client.systems({ system_ids: ["sys.1"] });
+    expect(res.proj_id).toBe(projId);
+    expect(res.unassigned_assets).toBeUndefined();
+  });
+
   it("zones", async () => {
     const res = await client.zones();
     expect(res.proj_id).toBe(projId);

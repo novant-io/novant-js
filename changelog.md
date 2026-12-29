@@ -1,6 +1,16 @@
 # Changelog
 
 ## Version 0.8 (working)
+* Add `systems` to list systems, each with the full record of its assets,
+  plus `unassigned_assets` for assets in no system
+* Add `importSystems` to add or update systems from CSV (requires an Edit
+  API key)
+* Add `typedefSystems` for system types and props
+* Add `parent_system_ids` and `fed_by_system_ids` to `Asset`, and
+  `fed_by_system_ids` to `Space`. Once a project has systems set up, an
+  asset or space fed by a system lists it in `fed_by_system_ids` in place
+  of its assets, so clients that read only `fed_by_asset_ids` should read
+  both
 
 ## Version 0.7 (27-Dec-2026)
 * Add `locale_temp_unit` to `Project`

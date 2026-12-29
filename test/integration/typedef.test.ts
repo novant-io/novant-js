@@ -33,6 +33,7 @@ describe.skipIf(!testKey)("typedef (live)", () => {
   });
 
   it("spaces", async () => checkShape(await client.typedefSpaces()));
+  it("systems", async () => checkShape(await client.typedefSystems()));
   it("assets", async () => checkShape(await client.typedefAssets()));
   it("points", async () => checkShape(await client.typedefPoints()));
 });

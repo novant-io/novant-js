@@ -17,6 +17,7 @@ const CALLS: [string, (c: C, o?: O) => Promise<unknown>][] = [
   ["project",         (c, o) => c.project(o)],
   ["assets",          (c, o) => c.assets(o)],
   ["spaces",          (c, o) => c.spaces(o)],
+  ["systems",         (c, o) => c.systems(o)],
   ["zones",           (c, o) => c.zones(o)],
   ["sources",         (c, o) => c.sources(o)],
   ["sourceMaps",      (c, o) => c.sourceMaps(o)],
@@ -35,6 +36,7 @@ const CALLS: [string, (c: C, o?: O) => Promise<unknown>][] = [
   ["explorerPoints",  (c, o) => c.explorerPoints("c1578fe370e4", o)],
   ["importZones",     (c, o) => c.importZones("x", o)],
   ["importSpaces",    (c, o) => c.importSpaces("x", o)],
+  ["importSystems",   (c, o) => c.importSystems("x", o)],
   ["importAssets",    (c, o) => c.importAssets("x", o)],
   ["importSources",   (c, o) => c.importSources("x", o)],
   ["importSourceMap", (c, o) => c.importSourceMap("x", o)],
@@ -57,7 +59,8 @@ function sentProjId(call: Call): string | null {
 const UNSCOPED: [string, (c: C) => Promise<unknown>][] = [
   ["orgProjects",   (c) => c.orgProjects()],
   ["typedefZones",  (c) => c.typedefZones()],
-  ["typedefSpaces", (c) => c.typedefSpaces()],
+  ["typedefSpaces",  (c) => c.typedefSpaces()],
+  ["typedefSystems", (c) => c.typedefSystems()],
   ["typedefAssets", (c) => c.typedefAssets()],
   ["typedefPoints", (c) => c.typedefPoints()],
 ];

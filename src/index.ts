@@ -9,6 +9,7 @@ export type {
   ProjOptions,
   AssetsOptions,
   SpacesOptions,
+  SystemsOptions,
   ZonesOptions,
   SourcesOptions,
   SourceMapsOptions,

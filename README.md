@@ -115,7 +115,7 @@ served from.
 ## Type Registry
 
 The typedef methods list the types and props Novant defines for zones,
-spaces, assets, and points. They are the same for every project, so they
+spaces, systems, assets, and points. They are the same for every project, so they
 take no `proj_id`. Types change rarely, so fetch them once and cache them:
 
 ```js
@@ -126,6 +126,40 @@ const { assets } = await client.assets();
 for (const a of assets) {
   console.log(a.name, names.get(a.type) ?? a.type);
 }
+```
+
+## Systems
+
+A system is a group of assets that work together, such as a hot water plant
+or an AHU and its VAVs. `systems()` returns each system with the full record
+of its assets, plus the assets in no system under `unassigned_assets`, so
+one call loads the whole building:
+
+```js
+const { systems, unassigned_assets } = await client.systems();
+for (const s of systems) {
+  console.log(s.name, s.type, s.assets.map((a) => a.name));
+}
+```
+
+An asset in two systems is listed in full under both, so key assets by id
+when counting or caching them. Pass `system_ids` to load a few systems at a
+time; `unassigned_assets` is then left out.
+
+Assets list their systems in `parent_system_ids`. What feeds an asset or
+space is split across two fields: `fed_by_asset_ids` for single pieces of
+equipment, and `fed_by_system_ids` for a system as a whole. Once a project
+has systems set up, a VAV lists its AHU in `fed_by_asset_ids` and the hot
+water plant in `fed_by_system_ids`, not each pump, so read both.
+
+Import systems before the assets and spaces that refer to them:
+
+```js
+await client.importSystems(
+  "name,id,type,air_stream,fluid_loop\n" +
+  "Hot Water,@hw,water,,hot_water\n" +
+  "L-AC-1,@ac,air,,\n"
+);
 ```
 
 ## Writes
